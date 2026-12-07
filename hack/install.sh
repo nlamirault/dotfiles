@@ -19,6 +19,8 @@
 BASE_DIR=$(pwd)
 
 # Link ${HOME}/<path> to <source> in this repository (default: <path>).
+# A <source> missing from the repository is skipped with a warning, so no
+# dangling link is made and nothing is moved aside for it.
 # An existing link is left alone. Anything else at <path> is never linked
 # into or overwritten: it is skipped with a warning, or moved aside to
 # <path>.bak-<time> first when FORCE=1.
@@ -27,6 +29,10 @@ function create_link() {
   local source=${2:-$1}
   local dest="${HOME}/${path}"
 
+  if [[ ! -e "${BASE_DIR}/${source}" ]]; then
+    echo "[WARN] ${source} is not in the repository, ${dest} skipped" >&2
+    return
+  fi
   if [[ -L "${dest}" ]]; then
     return
   fi
