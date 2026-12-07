@@ -59,7 +59,6 @@ fi
 # Load secret or personal configuration (PERSONAL_DIR loaded from path.shrc)
 if [ -d "${PERSONAL_DIR}/zshrc.d" ]; then
   for file in $(/bin/ls ${PERSONAL_DIR}/zshrc.d/*.zshrc); do
-    echo ${file}
     # shellcheck source=/dev/null
     [ -r "${file}" ] && . "${file}"
   done
@@ -84,7 +83,7 @@ if [[ "$-" == *x* ]]; then
 fi
 
 
-if [ -d "${HOME}/.cargo/env" ]; then
+if [ -f "${HOME}/.cargo/env" ]; then
   . "$HOME/.cargo/env"
 fi
 
