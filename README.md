@@ -29,6 +29,8 @@ make install
 ```
 
 The install script creates symlinks from this repository to your home directory.
+It skips any path that already exists and is not a link, with a warning. Run
+`FORCE=1 make install` to move such paths aside (`<path>.bak-<time>`) and link them.
 
 ## Useful Commands
 
