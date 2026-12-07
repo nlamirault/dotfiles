@@ -18,10 +18,33 @@
 
 BASE_DIR=$(pwd)
 
+# Link ${HOME}/<path> to <source> in this repository (default: <path>).
+# A <source> missing from the repository is skipped with a warning, so no
+# dangling link is made and nothing is moved aside for it.
+# An existing link is left alone. Anything else at <path> is never linked
+# into or overwritten: it is skipped with a warning, or moved aside to
+# <path>.bak-<time> first when FORCE=1.
 function create_link() {
-  local dir=$1
+  local path=$1
+  local source=${2:-$1}
+  local dest="${HOME}/${path}"
 
-  test -L "${HOME}/${dir}" || ln -fs "${BASE_DIR}/${dir}" "${HOME}/${dir}"
+  if [[ ! -e "${BASE_DIR}/${source}" ]]; then
+    echo "[WARN] ${source} is not in the repository, ${dest} skipped" >&2
+    return
+  fi
+  if [[ -L "${dest}" ]]; then
+    return
+  fi
+  if [[ -e "${dest}" ]]; then
+    if [[ "${FORCE:-0}" != "1" ]]; then
+      echo "[WARN] ${dest} exists and is not a link, skipped (FORCE=1 moves it aside)" >&2
+      return
+    fi
+    mv "${dest}" "${dest}.bak-$(date +%Y%m%d%H%M%S)"
+  fi
+  mkdir -p "$(dirname "${dest}")"
+  ln -s "${BASE_DIR}/${source}" "${dest}"
 }
 
 function install_shell {
@@ -37,10 +60,13 @@ function install_shell {
 
 function install_binaries {
   mkdir -p "${HOME}/bin"
-  create_link "/bin/tmux-core.sh"
-  create_link "/bin/alacritty-perso.sh"
-  create_link "/bin/zellij.sh"
-  create_link "/bin/yk-reset.sh"
+  create_link "bin/tmux-core.sh"
+  create_link "bin/alacritty-perso.sh"
+  create_link "bin/zellij.sh"
+  create_link "bin/yk-reset.sh"
+  create_link "bin/herdr-core.sh"
+  create_link "bin/herdr-app-core.sh"
+  create_link "bin/rex-core.sh"
   cd "${HOME}" || exit
 }
 
@@ -68,6 +94,15 @@ function install_apps {
   create_link ".config/wezterm"
   create_link ".config/rift"
   create_link ".config/zellij"
+  create_link ".config/ghostty"
+  create_link ".config/codex"
+  create_link ".config/worktrunk"
+  # Herdr and Rex keep state (sessions, logs, plugins) next to their config:
+  # link the config file, not the directory.
+  create_link ".config/herdr/config.toml"
+  create_link ".config/rex/init.lua"
+  create_link ".config/rex/.luarc.json"
+  install_rex_plugins
 
   if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     create_link ".gtkrc-2.0"
@@ -85,12 +120,35 @@ function install_apps {
     create_link ".config/Code/User/settings.json"
 
   elif [[ "$OSTYPE" == "darwin"* ]]; then
+    create_link ".config/aerospace"
     create_link ".config/sketchybar"
+    install_herdr_app
     create_link ".config/yabai"
     create_link ".config/skhd"
     mkdir -p "${HOME}/Library/Application Support/Code/User"
     ln -fs "${BASE_DIR}/.config/Code/User/settings.json" "${HOME}/Library/Application Support/Code/User"
   fi
+}
+
+# Rex loads require("rex-worktrunk") from ~/.config/rex, so each plugin, a git
+# submodule here, is linked into that directory.
+function install_rex_plugins {
+  git -C "${BASE_DIR}" submodule update --init .config/rex
+  create_link ".config/rex/rex-worktrunk"
+  create_link ".config/rex/rex-sessionizer"
+}
+
+# Every Herdr App window has its own home, ~/.config/herdr-app-<session>
+# (see bin/herdr-app-core.sh). They all share the one keys.json. settings.json
+# is not linked: the app rewrites it (zoom, Settings), which would replace a link.
+function install_herdr_app {
+  create_link ".config/herdr-app/keys.json"
+  local profile
+  for profile in "${HOME}"/.config/herdr-app-*/; do
+    [[ -d "${profile}" ]] || continue
+    profile=$(basename "${profile}")
+    create_link ".config/${profile}/keys.json" ".config/herdr-app/keys.json"
+  done
 }
 
 function install_ssh {

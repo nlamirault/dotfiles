@@ -97,6 +97,10 @@ validate: ## Execute git-hooks
 install: ## Install dotfiles
 	./hack/install.sh
 
+.PHONY: herdr-plugins
+herdr-plugins: ## Install the pinned Herdr TUI plugins
+	./hack/herdr-plugins.sh
+
 .PHONY: test
 test: ## Test installation
 	@bats -p ./tests

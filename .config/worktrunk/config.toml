@@ -1,5 +1,9 @@
 # Worktrunk (wt) user config. See https://worktrunk.dev
 
+# Preview each branch's diff with delta in the `wt switch` picker.
+[switch.picker]
+pager = "delta --paging=never --width=$COLUMNS"
+
 # Close the worktree's Rex session or tab on any `wt remove` or `wt merge`,
 # not only when removing from the rex-worktrunk picker.
 # No-op when rex is missing or its server is not running.

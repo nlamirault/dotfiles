@@ -32,6 +32,8 @@ repos:
   hooks:
   - id: insert-license
     files: (Makefile|\.yaml|\.yml|\.toml|\.json|\.bashrc|\.shrc|\.zshrc|\.sh)
+    # Strict JSON read by Herdr App and LuaLS: a # header would break them.
+    exclude: ^\.config/(herdr-app/keys\.json|rex/\.luarc\.json)$
     args:
     - --license-filepath
     - LICENSE
