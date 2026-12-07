@@ -23,7 +23,7 @@ Personal configuration files for shells, editors, window managers, and developme
 ## Installation
 
 ```bash
-git clone https://github.com/nlamirault/dotfiles.git ~/Projects/dotfiles
+git clone --recurse-submodules https://github.com/nlamirault/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
 make install
 ```

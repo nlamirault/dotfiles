@@ -95,6 +95,7 @@ function install_apps {
   # link the config file, not the directory.
   create_link ".config/herdr/config.toml"
   create_link ".config/rex/init.lua"
+  install_rex_plugins
 
   if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     create_link ".gtkrc-2.0"
@@ -120,6 +121,14 @@ function install_apps {
     mkdir -p "${HOME}/Library/Application Support/Code/User"
     ln -fs "${BASE_DIR}/.config/Code/User/settings.json" "${HOME}/Library/Application Support/Code/User"
   fi
+}
+
+# Rex loads require("rex-worktrunk") from ~/.config/rex, so each plugin, a git
+# submodule here, is linked into that directory.
+function install_rex_plugins {
+  git -C "${BASE_DIR}" submodule update --init .config/rex
+  create_link ".config/rex/rex-worktrunk"
+  create_link ".config/rex/rex-sessionizer"
 }
 
 # Every Herdr App window has its own home, ~/.config/herdr-app-<session>
