@@ -457,8 +457,10 @@ command = "worktrunk.open-current"
 description = "Worktree: switch / create from current branch"
 
 # Optional: include remote-tracking branches for this picker.
+# Not prefix+shift+r: a [[keys.command]] silently replaces a built-in key,
+# and prefix+shift+r is the default reload_config.
 [[keys.command]]
-key = "prefix+shift+r"
+key = "prefix+alt+r"
 type = "plugin_action"
 command = "worktrunk.open-with-remotes"
 description = "Worktree: switch / create from local or remote branches"
