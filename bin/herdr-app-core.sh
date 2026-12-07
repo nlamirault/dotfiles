@@ -50,13 +50,16 @@ export HC_SESSION="$SESSION"
 export HC_SOCKET="${XDG_STATE_HOME:-$HOME/.local/state}/herdr-core/$SESSION/$SESSION.sock"
 export HERDR_APP_HOME="$HOME/.config/herdr-app-$SESSION"
 
-# A new home starts from the app defaults; bring the person's settings over once.
+# A new home starts from the app defaults; bring the person's files over.
+# keys.json is linked, so every window keeps the same keys. settings.json is
+# copied once: the app rewrites it (zoom, Settings), which would replace a link.
 mkdir -p "$HERDR_APP_HOME"
-for f in settings.json keys.json; do
-  if [[ ! -e "$HERDR_APP_HOME/$f" && -e "$HOME/.config/herdr-app/$f" ]]; then
-    cp "$HOME/.config/herdr-app/$f" "$HERDR_APP_HOME/$f"
-  fi
-done
+if [[ ! -e "$HERDR_APP_HOME/keys.json" && -e "$HOME/.config/herdr-app/keys.json" ]]; then
+  ln -s "$HOME/.config/herdr-app/keys.json" "$HERDR_APP_HOME/keys.json"
+fi
+if [[ ! -e "$HERDR_APP_HOME/settings.json" && -e "$HOME/.config/herdr-app/settings.json" ]]; then
+  cp "$HOME/.config/herdr-app/settings.json" "$HERDR_APP_HOME/settings.json"
+fi
 
 # hc starts the core when it isn't running. Do it here, so a core of this
 # session listening at another socket fails now, not as a 30s wait.

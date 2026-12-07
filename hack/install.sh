@@ -18,12 +18,13 @@
 
 BASE_DIR=$(pwd)
 
-# Link ${HOME}/<path> to the same path in this repository.
+# Link ${HOME}/<path> to <source> in this repository (default: <path>).
 # An existing link is left alone. Anything else at <path> is never linked
 # into or overwritten: it is skipped with a warning, or moved aside to
 # <path>.bak-<time> first when FORCE=1.
 function create_link() {
   local path=$1
+  local source=${2:-$1}
   local dest="${HOME}/${path}"
 
   if [[ -L "${dest}" ]]; then
@@ -37,7 +38,7 @@ function create_link() {
     mv "${dest}" "${dest}.bak-$(date +%Y%m%d%H%M%S)"
   fi
   mkdir -p "$(dirname "${dest}")"
-  ln -s "${BASE_DIR}/${path}" "${dest}"
+  ln -s "${BASE_DIR}/${source}" "${dest}"
 }
 
 function install_shell {
@@ -113,11 +114,25 @@ function install_apps {
   elif [[ "$OSTYPE" == "darwin"* ]]; then
     create_link ".config/aerospace"
     create_link ".config/sketchybar"
+    install_herdr_app
     create_link ".config/yabai"
     create_link ".config/skhd"
     mkdir -p "${HOME}/Library/Application Support/Code/User"
     ln -fs "${BASE_DIR}/.config/Code/User/settings.json" "${HOME}/Library/Application Support/Code/User"
   fi
+}
+
+# Every Herdr App window has its own home, ~/.config/herdr-app-<session>
+# (see bin/herdr-app-core.sh). They all share the one keys.json. settings.json
+# is not linked: the app rewrites it (zoom, Settings), which would replace a link.
+function install_herdr_app {
+  create_link ".config/herdr-app/keys.json"
+  local profile
+  for profile in "${HOME}"/.config/herdr-app-*/; do
+    [[ -d "${profile}" ]] || continue
+    profile=$(basename "${profile}")
+    create_link ".config/${profile}/keys.json" ".config/herdr-app/keys.json"
+  done
 }
 
 function install_ssh {
