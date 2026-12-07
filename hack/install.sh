@@ -95,6 +95,7 @@ function install_apps {
   # link the config file, not the directory.
   create_link ".config/herdr/config.toml"
   create_link ".config/rex/init.lua"
+  create_link ".config/rex/.luarc.json"
   install_rex_plugins
 
   if [[ "$OSTYPE" == "linux-gnu"* ]]; then
