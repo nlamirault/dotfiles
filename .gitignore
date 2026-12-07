@@ -18,6 +18,11 @@
 *~
 .vscode
 
+# Worktrunk: ~/.config/worktrunk links here, and wt saves per-project
+# command approvals beside config.toml. They are machine state.
+.config/worktrunk/approvals.toml
+.config/worktrunk/approvals.toml.lock
+
 # Polybar
 .config/polybar/config
 
