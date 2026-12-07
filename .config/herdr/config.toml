@@ -522,11 +522,3 @@ description = "GitHub - open menu"
 # key = "prefix+shift+p"
 # type = "plugin_action"
 # command = "herdr-projects.open"
-
-# Steading
-# # ----------------------------------
-
-[[keys.command]]
-key = "prefix+d"
-type = "plugin_action"
-command = "steading.toggle"
