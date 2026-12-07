@@ -17,3 +17,7 @@ require("rex-sessionizer").setup {
   script = "~/Projects/dotfiles/bin/rex-core.sh",
 }
 rex.bind("ctrl+space>p", "sessionizer")
+
+-- ctrl+space starts every sequence above, so a bare ctrl+space never reaches
+-- the terminal. Press it twice to send one, as with a tmux prefix.
+rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
