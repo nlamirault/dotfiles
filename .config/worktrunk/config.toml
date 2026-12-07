@@ -1,0 +1,7 @@
+# Worktrunk (wt) user config. See https://worktrunk.dev
+
+# Close the worktree's Rex session or tab on any `wt remove` or `wt merge`,
+# not only when removing from the rex-worktrunk picker.
+# No-op when rex is missing or its server is not running.
+[post-remove]
+rex-session = "command -v rex >/dev/null 2>&1 && rex --autostart=false do worktree_close path={{ worktree_path }} main={{ primary_worktree_path }} >/dev/null 2>&1 || true"
