@@ -39,5 +39,5 @@ podman = "5.7.0"
 krew = "0.4.5"
 zellij = "latest"
 aws-cli = { version = "2.33.15", symlink_bins = "true" }
-atuin = "18.22.0"
+atuin = "18.28.0"
 fnox = "latest"
